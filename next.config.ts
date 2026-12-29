@@ -1,7 +1,25 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+// Strict CSP in production; allows dev eval only in development and optional
+// lazy-loaded ONNX/Transformers.js Web Worker inference when explicitly requested.
+const cspHeader = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  // Image optimization
   images: {
     remotePatterns: [
       {
@@ -16,48 +34,22 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-
-  // Security headers
   async headers() {
     return [
       {
-        source: "/:all",
+        source: "/(.*)",
         headers: [
-          // Content Security Policy
-          {
-            key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';",
-          },
-          // HSTS (HTTP Strict Transport Security) - 1 year
+          { key: "Content-Security-Policy", value: cspHeader },
           {
             key: "Strict-Transport-Security",
             value: "max-age=31536000; includeSubDomains; preload",
           },
-          // X-Frame-Options - Prevent clickjacking
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-          // X-Content-Type-Options - Prevent MIME sniffing
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          // Referrer Policy
-          {
-            key: "Referrer-Policy",
-            value: "origin-when-cross-origin",
-          },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "origin-when-cross-origin" },
         ],
       },
     ];
-  },
-
-  // Environment variables
-  env: {
-    // These can be referenced in the code via process.env
-    // NEXT_PUBLIC_VARIABLE_NAME format for public vars
   },
 };
 

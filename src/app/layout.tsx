@@ -1,51 +1,48 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/ui/CustomCursor";
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import InitialLoader from "@/components/ui/InitialLoader";
-import AnimeFloatingParticles from "@/components/ui/AnimeFloatingParticles";
 
 const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
 const jbmono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-jbmono",
   display: "swap",
 });
 
-// Base URL for the portfolio - update this for your deployment
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://utsabsinha.com";
+const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://utsabsinha.com").replace(/\/+$/, "");
+
+export const viewport: Viewport = {
+  themeColor: "#07080A",
+  width: "device-width",
+  initialScale: 1,
+};
 
 export const metadata: Metadata = {
-  title: "Utsab Sinha — AI/ML Developer",
+  metadataBase: new URL(baseUrl),
+  title: "UTSAB.OS — Utsab Sinha | AI/ML Engineer & Latent Space Command Deck",
   description:
-    "AI/ML developer building intelligent systems across NLP, computer vision, generative AI, and data intelligence.",
+    "Interactive 3D Latent Space Command Deck & Classic Portfolio of Utsab Sinha — AI/ML Engineer, Full-Stack Developer, and CS Undergraduate (CGPA 8.29/10) building NLP, computer vision, and predictive ML systems.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Utsab Sinha — AI/ML Developer",
+    title: "UTSAB.OS — Utsab Sinha | AI/ML Engineer",
     description:
-      "AI/ML developer building intelligent systems across NLP, computer vision, generative AI, and data intelligence.",
+      "Explore projects, ML pipelines, computer vision demos, and experience inside a 3D semantic command terminal or editorial GUI.",
     type: "website",
-    images: [
-      {
-        url: `${baseUrl}/api/og`,
-        width: 1200,
-        height: 630,
-        alt: "Utsab Sinha - AI/ML Developer Portfolio",
-      },
-    ],
-    siteName: "Utsab Sinha - AI/ML Developer",
+    url: baseUrl,
+    siteName: "UTSAB.OS — Utsab Sinha",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Utsab Sinha — AI/ML Developer",
+    title: "UTSAB.OS — Utsab Sinha | AI/ML Engineer",
     description:
-      "AI/ML developer building intelligent systems across NLP, computer vision, generative AI, and data intelligence.",
-    images: [`${baseUrl}/api/og`],
+      "3D Latent Space Command Deck & Classic Portfolio of Utsab Sinha.",
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
@@ -64,17 +61,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jbmono.variable}`}
+      data-theme="amber"
+      className={`${inter.variable} ${jbmono.variable} dark`}
       suppressHydrationWarning
     >
-      <head />
-      <body className="bg-app text-ink antialiased relative">
-        <ThemeProvider>
-          <InitialLoader />
-          <CustomCursor />
-          <AnimeFloatingParticles />
-          {children}
-        </ThemeProvider>
+      <body className="bg-app text-[var(--ink)] antialiased">
+        {children}
       </body>
     </html>
   );

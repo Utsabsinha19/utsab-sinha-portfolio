@@ -1,11 +1,9 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/lib/data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://utsabsinha.com";
+  const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || "https://utsabsinha.com").replace(/\/+$/, "");
 
-  // Root sitemap entry
-  const sitemap: MetadataRoute.Sitemap = [
+  return [
     {
       url: baseUrl,
       lastModified: new Date(),
@@ -13,16 +11,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
   ];
-
-  // Add project URLs
-  projects.forEach((project) => {
-    sitemap.push({
-      url: `${baseUrl}/projects/${project.id}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    });
-  });
-
-  return sitemap;
 }
